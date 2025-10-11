@@ -6,4 +6,7 @@ export default defineConfig({
   html: {
     title: '𝚂𝙿𝚈𝙳𝙴𝚁𝚆𝙴𝙱',
   },
+  output: {
+    assetPrefix: '/<REPO_NAME>/',
+  },
 });
