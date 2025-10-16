@@ -21,6 +21,7 @@ interface PoI {
   achievements: string;
   quote?: string;
   notes?: string;
+  background?: string;
 }
 
 function App() {
@@ -77,6 +78,7 @@ function App() {
               `\n\nPersonality: ${poi.personality}` +
               `\n\nPowers: ${poi.powers}` +
               `\n\nAchievements: ${poi.achievements}` +
+              (poi.background ? `\n\nBackground: ${poi.background}` : '') +
               (poi.notes ? `\n\nAdditional Notes: ${poi.notes}` : '') +
               '\n\n> ',
           );
