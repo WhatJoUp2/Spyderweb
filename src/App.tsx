@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import './App.css';
 
-const db: PoI[] = require('./db.json');
+import db from './db.json';
 
 enum Allegiances {
   HERO = 'Hero',
@@ -12,13 +12,14 @@ enum Allegiances {
 interface PoI {
   name?: string;
   alias?: string;
-  allegiance: Allegiances;
+  allegiance: string;
   threatClass: string;
   organization: string;
   appearance: string;
   personality: string;
   powers: string;
   achievements: string;
+  quote?: string;
   notes?: string;
 }
 
@@ -27,11 +28,18 @@ function App() {
     `Hello! Welcome to the Spyderweb! Currently we have [${db.length}] People of Interest (PoI) in our database. What is your query?` +
       `${
         Math.random() * 100 < 5
-          ? `\nWARNING: Found ${Math.round(Math.random() * 19000 + 1000)} rule 34 drawings of ALLyss, recomended purging.`
+          ? `\nWARNING: Found ${Math.round(Math.random() * 19000 + 1000)} rule 34 posts of ALLyss, recomended purging.`
           : ''
       }\n> `,
   );
+
   const ref = useRef<HTMLTextAreaElement | null>(null);
+
+  const moveCursorToEnd = () => {
+    if (ref) ref.current?.focus();
+  };
+
+  moveCursorToEnd();
 
   const parseName = (poi: PoI) => {
     if (poi.name && poi.alias) return `${poi.alias} (${poi.name})`;
@@ -46,9 +54,10 @@ function App() {
     const commandName = command.slice(2).split(' ')[0].toLowerCase();
     const commandArg = command.slice(3 + commandName.length);
 
+    let poi;
     switch (commandName) {
       case 'info':
-        const poi = db.find((p): boolean => {
+        poi = db.find((p): boolean => {
           if (p.name && p.name.toLowerCase() === commandArg.toLowerCase())
             return true;
           if (p.alias && p.alias.toLowerCase() === commandArg.toLowerCase())
@@ -63,11 +72,13 @@ function App() {
               `\nAllegiance: ${poi.allegiance}` +
               `\nThreat Class: ${poi.threatClass}` +
               `\nOrganization: ${poi.organization}` +
+              (poi.quote ? `\nQuote: "${poi.quote}"` : '') +
               `\n\nAppearance: ${poi.appearance}` +
               `\n\nPersonality: ${poi.personality}` +
               `\n\nPowers: ${poi.powers}` +
               `\n\nAchievements: ${poi.achievements}` +
-              `\n\nAdditional Notes: ${poi.notes}\n\n> `,
+              (poi.notes ? `\n\nAdditional Notes: ${poi.notes}` : '') +
+              '\n\n> ',
           );
         else
           setValue(
@@ -78,25 +89,29 @@ function App() {
         setValue(
           value +
             db
-              .filter((poi) => poi.allegiance === Allegiances.HERO)
+              .filter((poi) => poi.allegiance.includes(Allegiances.HERO))
               .sort((a, b) => (parseName(a) > parseName(b) ? 1 : -1))
               .reduce<string>(
                 (ret, poi) => `${ret} |${parseName(poi)}\n`,
                 '\n\nHeroes\n',
               ) +
             db
-              .filter((poi) => poi.allegiance === Allegiances.VILLAIN)
+              .filter((poi) => poi.allegiance.includes(Allegiances.VILLAIN))
               .sort((a, b) => (parseName(a) > parseName(b) ? 1 : -1))
               .reduce<string>(
                 (ret, poi) => `${ret} |${parseName(poi)}\n`,
                 '\nVillains\n',
               ) +
             db
-              .filter((poi) => poi.allegiance === Allegiances.NEUTRAL)
+              .filter(
+                (poi) =>
+                  !poi.allegiance.includes(Allegiances.HERO) &&
+                  !poi.allegiance.includes(Allegiances.VILLAIN),
+              )
               .sort((a, b) => (parseName(a) > parseName(b) ? 1 : -1))
               .reduce<string>(
                 (ret, poi) => `${ret} |${parseName(poi)}\n`,
-                '\nNeutrals\n',
+                '\nOthers\n',
               ) +
             '\n> ',
         );
@@ -121,7 +136,7 @@ function App() {
     ev: React.KeyboardEvent<HTMLTextAreaElement>,
   ) => {
     moveCursorToEnd();
-    const newChar = ev.key; //ev.currentTarget.value.slice(-1);
+    const newChar = ev.key;
     console.log(newChar);
     switch (newChar) {
       //if enter was pressed
@@ -140,10 +155,6 @@ function App() {
         if (newChar.length === 1) setValue(value + newChar);
         else ev.stopPropagation();
     }
-  };
-
-  const moveCursorToEnd = () => {
-    if (ref) ref.current?.focus();
   };
 
   return (
