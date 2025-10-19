@@ -9,7 +9,7 @@ body {
   align-items: center;
 }
 
-.console {
+/* .console {
   height: 650px;
   width: 900px;
   border: none;
@@ -27,7 +27,7 @@ body {
 }
 .console:focus {
   outline: none;
-}
+} */
 
 body {
   margin: 0;

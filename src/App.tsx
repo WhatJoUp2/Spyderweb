@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import './App.css';
 
 import db from './db.json';
+import { Console } from './Console/Console';
 
 enum Allegiances {
   HERO = 'Hero',
@@ -25,6 +26,7 @@ interface PoI {
 }
 
 function App() {
+  return <Console />;
   const [value, setValue] = useState(
     `Hello! Welcome to the Spyderweb! Currently we have [${db.length}] People of Interest (PoI) in our database. What is your query?` +
       `${

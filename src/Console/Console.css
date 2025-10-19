@@ -1,0 +1,29 @@
+.console-font {
+  color: #f00;
+  text-shadow: 0 0 20px red;
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+}
+
+.console {
+  width: 500px;
+  height: 500px;
+  padding: 10px;
+  background: #333;
+  overflow: auto;
+}
+
+.console-input {
+  background: none;
+  border: none;
+  outline: none;
+}
+
+.user-input::before {
+  content: '>';
+  margin-right: 10px;
+}
+
+.hidden {
+  display: none;
+}
